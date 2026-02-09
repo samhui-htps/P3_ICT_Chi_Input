@@ -3,9 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>P3 中文輸入法</title>
+    <title>P3 第二次ICT實習試 - 中文輸入法</title>
     <style>
-        body { font-family: "Microsoft JhengHei", Arial, sans-serif; padding: 20px; background-color: #f4f7f6; }
+        /* 禁止選取文字的 CSS */
+        body { 
+            -webkit-user-select: none; /* Safari */
+            -ms-user-select: none;     /* IE 10+ */
+            user-select: none;         /* Standard syntax */
+            font-family: "Microsoft JhengHei", Arial, sans-serif; 
+            padding: 20px; 
+            background-color: #f4f7f6; 
+        }
         .container { max-width: 1000px; margin: auto; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
         h1 { text-align: center; color: #2c3e50; line-height: 1.5; }
         .info-section { display: flex; gap: 15px; margin-bottom: 20px; justify-content: center; }
@@ -14,7 +22,6 @@
         .score-board { display: flex; justify-content: space-between; align-items: center; font-size: 1.2em; font-weight: bold; margin-bottom: 10px; }
         .score-text { color: #e74c3c; }
         .reset-btn { background-color: #95a5a6; color: white; border: none; padding: 8px 15px; border-radius: 4px; cursor: pointer; font-size: 0.8em; }
-        .reset-btn:hover { background-color: #7f8c8d; }
         
         table { width: 100%; border-collapse: collapse; table-layout: fixed; }
         td { border: 1px solid #bdc3c7; padding: 10px; text-align: center; }
@@ -23,10 +30,10 @@
         .correct { background-color: #d4edda; border-color: #28a745; color: #155724; font-weight: bold; }
     </style>
 </head>
-<body bgcolor="lightyellow">
+<body oncontextmenu="return false;">
 
 <div class="container">
-    <h1>P3 第二次ICT 實習試<br>中文輸入法 (練習用)</h1>
+    <h1>P3 第二次ICT實習試<br>中文輸入法</h1>
 
     <div class="info-section">
         <input type="text" placeholder="班別" id="class" oninput="saveInfo()">
@@ -92,7 +99,10 @@
                         <span class="char-label">${targetChar}</span>
                         <input type="text" class="char-input" maxlength="1" 
                                data-index="${index}" 
-                               oninput="checkChar(this, '${targetChar}', ${index})">
+                               oninput="checkChar(this, '${targetChar}', ${index})"
+                               onpaste="return false;" 
+                               ondrop="return false;"
+                               autocomplete="off">
                     </td>
                 `;
             }
@@ -128,7 +138,6 @@
 
     function updateScore() {
         let progress = JSON.parse(localStorage.getItem(progressKey) || "[]");
-        // 修改處：將倍數從 5 改為 3
         document.getElementById('totalScore').innerText = progress.length * 3;
     }
 
