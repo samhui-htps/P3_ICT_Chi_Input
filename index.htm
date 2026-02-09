@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>P3 中文輸入法</title>
+    <style>
+        body { font-family: "Microsoft JhengHei", Arial, sans-serif; padding: 20px; background-color: #f4f7f6; }
+        .container { max-width: 1000px; margin: auto; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        h1 { text-align: center; color: #2c3e50; line-height: 1.5; }
+        .info-section { display: flex; gap: 15px; margin-bottom: 20px; justify-content: center; }
+        .info-section input { padding: 8px; border: 1px solid #ccc; border-radius: 4px; }
+        
+        .score-board { display: flex; justify-content: space-between; align-items: center; font-size: 1.2em; font-weight: bold; margin-bottom: 10px; }
+        .score-text { color: #e74c3c; }
+        .reset-btn { background-color: #95a5a6; color: white; border: none; padding: 8px 15px; border-radius: 4px; cursor: pointer; font-size: 0.8em; }
+        .reset-btn:hover { background-color: #7f8c8d; }
+        
+        table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+        td { border: 1px solid #bdc3c7; padding: 10px; text-align: center; }
+        .char-label { display: block; font-size: 1.5em; margin-bottom: 5px; color: #34495e; font-weight: bold; }
+        .char-input { width: 45px; height: 35px; text-align: center; font-size: 1.2em; border: 1px solid #ddd; outline-color: #3498db; }
+        .correct { background-color: #d4edda; border-color: #28a745; color: #155724; font-weight: bold; }
+    </style>
+</head>
+<body bgcolor="lightyellow">
+
+<div class="container">
+    <h1>P3 第二次ICT 實習試<br>中文輸入法 (練習用)</h1>
+
+    <div class="info-section">
+        <input type="text" placeholder="班別" id="class" oninput="saveInfo()">
+        <input type="number" placeholder="班號" id="classNo" oninput="saveInfo()">
+        <input type="text" placeholder="姓名" id="name" oninput="saveInfo()">
+    </div>
+
+    <div class="score-board">
+        <button class="reset-btn" onclick="clearAllData()">重新開始 (隨機換題)</button>
+        <div class="score-text">目前得分：<span id="totalScore">0</span></div>
+    </div>
+
+    <table id="testTable"></table>
+</div>
+
+<script>
+    const rawChars = [
+        "如","果","有","日","天","下","思","恩","查","明","朋","友","同","投","句",
+        "子","到","車","不","只","父","力","八","我","用","凡","皮","正","鳥","步",
+        "工","事","長","共","九","母","其","色","革","斤","耳","舌","足","里","青",
+        "毛","目","世","先","生","困","因","涅","他","點","廁","副","檢","昆","題"
+    ];
+
+    let currentOrder = [];
+    const orderKey = "typing_test_order";
+    const progressKey = "typing_test_progress";
+    const infoKey = "typing_test_info";
+
+    window.onload = function() {
+        initGame();
+        loadSavedData();
+    };
+
+    function initGame() {
+        const savedOrder = localStorage.getItem(orderKey);
+        if (savedOrder) {
+            currentOrder = JSON.parse(savedOrder);
+        } else {
+            currentOrder = [...rawChars];
+            shuffle(currentOrder);
+            localStorage.setItem(orderKey, JSON.stringify(currentOrder));
+        }
+        renderTable();
+    }
+
+    function shuffle(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+    }
+
+    function renderTable() {
+        const table = document.getElementById('testTable');
+        let html = '';
+        for (let r = 0; r < 5; r++) {
+            html += '<tr>';
+            for (let c = 0; c < 12; c++) {
+                let index = r * 12 + c;
+                let targetChar = currentOrder[index];
+                html += `
+                    <td>
+                        <span class="char-label">${targetChar}</span>
+                        <input type="text" class="char-input" maxlength="1" 
+                               data-index="${index}" 
+                               oninput="checkChar(this, '${targetChar}', ${index})">
+                    </td>
+                `;
+            }
+            html += '</tr>';
+        }
+        table.innerHTML = html;
+    }
+
+    function checkChar(input, target, index) {
+        if (input.value === target) {
+            handleCorrect(input, index);
+            const inputs = document.querySelectorAll('.char-input');
+            for(let i = index + 1; i < inputs.length; i++) {
+                if(!inputs[i].disabled) {
+                    inputs[i].focus();
+                    break;
+                }
+            }
+        }
+    }
+
+    function handleCorrect(input, index) {
+        input.disabled = true;
+        input.classList.add('correct');
+        
+        let progress = JSON.parse(localStorage.getItem(progressKey) || "[]");
+        if (!progress.includes(index)) {
+            progress.push(index);
+            localStorage.setItem(progressKey, JSON.stringify(progress));
+            updateScore();
+        }
+    }
+
+    function updateScore() {
+        let progress = JSON.parse(localStorage.getItem(progressKey) || "[]");
+        // 修改處：將倍數從 5 改為 3
+        document.getElementById('totalScore').innerText = progress.length * 3;
+    }
+
+    function saveInfo() {
+        const info = {
+            class: document.getElementById('class').value,
+            classNo: document.getElementById('classNo').value,
+            name: document.getElementById('name').value
+        };
+        localStorage.setItem(infoKey, JSON.stringify(info));
+    }
+
+    function loadSavedData() {
+        const savedInfo = JSON.parse(localStorage.getItem(infoKey));
+        if (savedInfo) {
+            document.getElementById('class').value = savedInfo.class || "";
+            document.getElementById('classNo').value = savedInfo.classNo || "";
+            document.getElementById('name').value = savedInfo.name || "";
+        }
+
+        const progress = JSON.parse(localStorage.getItem(progressKey) || "[]");
+        progress.forEach(index => {
+            const input = document.querySelector(`input[data-index="${index}"]`);
+            if (input) {
+                input.value = currentOrder[index];
+                input.disabled = true;
+                input.classList.add('correct');
+            }
+        });
+        updateScore();
+    }
+
+    function clearAllData() {
+        if (confirm("確定要清除所有進度並重新開始嗎？")) {
+            localStorage.removeItem(orderKey);
+            localStorage.removeItem(progressKey);
+            location.reload();
+        }
+    }
+</script>
+
+</body>
+</html>
